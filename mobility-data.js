@@ -4,20 +4,20 @@
 
 const PLAN_META = {
   title: 'Hybrid Run Mobility Plan',
-  date: 'Oct 20, 2026',
-  intro: "Your hips don't need more range. Your QL, hamstrings and shoulders do, and your hips need control at the range you already have. That's about 2.5 hours of mobility a week, built around four priorities:",
+  date: 'Updated Dec 2, 2026',
+  intro: "Your hips don't need more range. Your QL, hamstrings and shoulders do, and your hips need control at the range you already have. That's a little under 3 hours of mobility a week, built around four priorities:",
   priorities: [
     ['Low back / QL', "A QL usually stays tight because it's doing bracing work your obliques and glute med should share. Release it, then train side stability so it can let go."],
     ['Hamstrings', 'Treat them as nervous-system tension, not short muscle. Use active and loaded work, and never static-stretch them cold.'],
     ['Shoulders and T-spine', 'Bench pressing plus golf rotation. Open the pecs and lats, and keep the back of the shoulder moving with controlled rotations rather than cranking on it.'],
     ['Running tissue', 'Calves, Achilles and feet, built up before mileage climbs toward the 5K.']
   ],
-  assumption: "Squats are on Friday, since Thursday is a run day. If they're actually Thursday, swap Pre-lift B onto that day."
+  assumption: "With no off days, the two 30-minute sessions sit after the weekend runs, when you're already warm: posterior chain on Saturday, three days clear of legs, and shoulders on Sunday to set up Monday's upper day."
 };
 
 const ROUTINES = {
   preLiftA: {
-    title: 'Pre-lift A', sub: 'Before bench', min: 12,
+    title: 'Pre-lift A', sub: 'Before upper', min: 12,
     items: [
       { n: 'Foam roll T-spine', d: '90 sec', c: 'Hands behind head, extend over the roller one segment at a time' },
       { n: 'Lacrosse ball pec minor', d: '45 sec/side', c: 'Ball just under the collarbone near the shoulder, slow arm sweeps' },
@@ -30,7 +30,7 @@ const ROUTINES = {
     ]
   },
   postLiftA: {
-    title: 'Post-lift A', sub: 'After bench', min: 8,
+    title: 'Post-lift A', sub: 'After upper', min: 8,
     items: [
       { n: 'Doorway pec stretch', d: '60 sec/side', c: 'Elbow at 90°, step through, long exhale' },
       { n: 'Bench prayer stretch (lats)', d: '60 sec', c: 'Elbows on the bench, sit hips back, let the chest drop' },
@@ -42,7 +42,7 @@ const ROUTINES = {
     note: "The 90/90 breathing closes every lift on purpose. It turns down the guarding that keeps your QL tight. Add face pulls (2 x 15) between bench sets if they aren't already in your program."
   },
   preLiftB: {
-    title: 'Pre-lift B', sub: 'Before squat', min: 12,
+    title: 'Pre-lift B', sub: 'Before legs', min: 12,
     items: [
       { n: 'Foam roll calves, quads, glutes', d: '2 min total', c: 'Slow passes, pause on tender spots' },
       { n: 'Lacrosse ball QL', d: '60 sec/side', c: 'Lie on your back, ball beside the spine just above the pelvis. Never on bone.' },
@@ -56,7 +56,7 @@ const ROUTINES = {
     ]
   },
   postLiftB: {
-    title: 'Post-lift B', sub: 'After squat', min: 8,
+    title: 'Post-lift B', sub: 'After legs', min: 8,
     items: [
       { n: 'Banded hamstring PNF', d: '2 rounds/side', c: 'Push into the band 5 sec, relax, pull 20 sec deeper. Toes slightly in.' },
       { n: 'Couch stretch', d: '60 sec/side', c: "Squeeze the glute and keep ribs down so the low back doesn't arch" },
@@ -91,7 +91,7 @@ const ROUTINES = {
   },
   session1: {
     title: 'Session 1', sub: 'Posterior chain and low back', min: 30,
-    intro: "This is your hamstring and QL day. It runs release → reset → lengthen → stabilize, because range you don't own under control won't stick. Do the easy bike first if you're riding, so you start warm.",
+    intro: "This is your hamstring and QL day. It runs release → reset → lengthen → stabilize, because range you don't own under control won't stick. Do it right after Saturday's run, so you start warm.",
     items: [
       { b: 'Release · 6 min', n: 'Foam roll calves, hamstrings, glutes', d: '3 min', c: 'Slow, 3 breaths on any tender spot' },
       { n: 'Lacrosse ball QL', d: '60 sec/side', c: 'Beside the spine, above the pelvis' },
@@ -112,7 +112,7 @@ const ROUTINES = {
   },
   session2: {
     title: 'Session 2', sub: 'Shoulders, T-spine and rotation', min: 30,
-    intro: "This is your shoulder and golf day. It undoes a weekend of swinging and sets your shoulders up for Monday's bench. On a morning round, do it afterward. On an afternoon round, do Blocks 1–2 beforehand as a longer warm-up and finish the rest after.",
+    intro: "This is your shoulder and golf day. Do it after Sunday's run. It undoes any weekend swinging and sets your shoulders up for Monday's upper day. On an afternoon round, do Blocks 1–2 beforehand as a longer warm-up and finish the rest after.",
     items: [
       { b: 'Release · 5 min', n: 'Foam roll T-spine', d: '90 sec', c: 'Segment by segment' },
       { n: 'Foam roll lats', d: '45 sec/side', c: 'Arm overhead, thumb up' },
@@ -177,17 +177,18 @@ const ROUTINES = {
 const RUN_INTRO = 'Five minutes on each side of every run. Dynamic before, short static holds after, while the tissue is warm.';
 
 // Index 0 = Monday
+const UPPER_INTRO = 'The goal before pressing is a mobile T-spine and a set, stable shoulder blade. Afterward, open everything the press shortened.';
 const WEEK = [
-  { day: 'Mon', name: 'Upper lift', training: 'Upper lift (bench)', sessions: ['preLiftA', 'postLiftA'], extras: ['qlAddon'],
-    intro: 'The goal before benching is a mobile T-spine and a set, stable shoulder blade. Afterward, open everything the press shortened.' },
-  { day: 'Tue', name: 'Easy run', training: 'Easy run', sessions: ['preRun', 'postRun'], intro: RUN_INTRO },
-  { day: 'Wed', name: 'Posterior chain', training: 'Off / easy bike', sessions: ['session1'] },
-  { day: 'Thu', name: 'Easy run', training: 'Easy run', sessions: ['preRun', 'postRun'], intro: RUN_INTRO },
-  { day: 'Fri', name: 'Full body lift', training: 'Full body lift (squat)', sessions: ['preLiftB', 'postLiftB'],
+  { day: 'Mon', name: 'Upper lift', training: 'Upper lift', sessions: ['preLiftA', 'postLiftA'], extras: ['qlAddon'], intro: UPPER_INTRO },
+  { day: 'Tue', name: 'Run', training: 'Run', sessions: ['preRun', 'postRun'], intro: RUN_INTRO },
+  { day: 'Wed', name: 'Leg lift', training: 'Leg lift', sessions: ['preLiftB', 'postLiftB'],
     intro: "Before squatting, wake up the hamstrings and obliques so the QL doesn't take over the bracing. Skip long hip holds: your hips already have the range, so the squat hold is about control." },
-  { day: 'Sat', name: 'Run + round', training: 'Easy run + round', sessions: ['preRun', 'postRun', 'preRound'],
-    intro: 'Run first and get to the course warm. Do the pre-round routine anyway.' },
-  { day: 'Sun', name: 'Shoulders + rotation', training: 'Off / easy bike + round', sessions: ['session2'] }
+  { day: 'Thu', name: 'Run', training: 'Run', sessions: ['preRun', 'postRun'], intro: RUN_INTRO },
+  { day: 'Fri', name: 'Upper lift', training: 'Upper lift', sessions: ['preLiftA', 'postLiftA'], intro: UPPER_INTRO },
+  { day: 'Sat', name: 'Run + posterior chain', training: 'Run', sessions: ['preRun', 'postRun', 'session1'],
+    intro: "Pre-run and post-run reset as usual, then Session 1 while you're still warm." },
+  { day: 'Sun', name: 'Run + shoulders', training: 'Run', sessions: ['preRun', 'postRun', 'session2'],
+    intro: "Pre-run and post-run reset as usual, then Session 2. If you're playing a round, the pre-round warm-up is under Extras." }
 ];
 
 // Always offered under "Extras" (plus any day-specific extras)
