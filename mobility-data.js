@@ -12,7 +12,7 @@ const PLAN_META = {
     ['Shoulders and T-spine', 'Bench pressing plus golf rotation. Open the pecs and lats, and keep the back of the shoulder moving with controlled rotations rather than cranking on it.'],
     ['Running tissue', 'Calves, Achilles and feet, built up before mileage climbs toward the 5K.']
   ],
-  assumption: "With no off days, the two 30-minute sessions sit after the weekend runs, when you're already warm: posterior chain on Saturday, three days clear of legs, and shoulders on Sunday to set up Monday's upper day."
+  assumption: "With no off days, the two 30-minute sessions sit after the weekend runs, when you're already warm: posterior chain after Thursday's run, and shoulders after Sunday's run to set up Monday's upper day. Sunday's session has a home version for days you skip the gym."
 };
 
 const ROUTINES = {
@@ -91,7 +91,7 @@ const ROUTINES = {
   },
   session1: {
     title: 'Session 1', sub: 'Posterior chain and low back', min: 30,
-    intro: "This is your hamstring and QL day. It runs release → reset → lengthen → stabilize, because range you don't own under control won't stick. Do it right after Saturday's run, so you start warm.",
+    intro: "This is your hamstring and QL day. It runs release → reset → lengthen → stabilize, because range you don't own under control won't stick. Do it right after Thursday's run, so you start warm.",
     items: [
       { b: 'Release · 6 min', n: 'Foam roll calves, hamstrings, glutes', d: '3 min', c: 'Slow, 3 breaths on any tender spot' },
       { n: 'Lacrosse ball QL', d: '60 sec/side', c: 'Beside the spine, above the pelvis' },
@@ -128,6 +128,29 @@ const ROUTINES = {
       { n: 'Band external rotation at 90/90', d: '2 x 12/side', c: 'Elbow at shoulder height, slow 3-sec lower' },
       { n: 'Bench prayer stretch', d: '60 sec', c: 'Elbows on the bench, sit back' },
       { b: 'Hips and golf · 5 min', n: 'Standing hip CARs', d: '3/direction/side', c: 'Hold a rack, pelvis stays level' },
+      { n: '90/90 switches, hands-free', d: '8 each way', c: 'Your hips have range, this trains control' },
+      { b: 'Downshift · 2 min', n: "Child's pose side reach", d: '45 sec/side', c: 'Breathe into the opposite ribs' }
+    ],
+    note: 'As a lefty, your lead side is the right side. If one direction of the half-kneeling rotation feels tighter, give it an extra set. Lack of lead-side rotation usually shows up as early extension or swaying in the swing.'
+  },
+  session2Home: {
+    title: 'Session 2 · Home', sub: 'Foam roller, light band, strap, lacrosse ball, Hypervolt', min: 30,
+    intro: "Same session, no gym. Anchor the light band in a door jamb (or around a heavy table leg) for the Pallof press and external rotations.",
+    items: [
+      { b: 'Release · 5 min', n: 'Foam roll T-spine', d: '90 sec', c: 'Segment by segment' },
+      { n: 'Foam roll lats', d: '45 sec/side', c: 'Arm overhead, thumb up' },
+      { n: 'Lacrosse ball back of shoulder', d: '45 sec/side', c: 'Against a wall, ball on the shoulder blade, slow arm movement' },
+      { n: 'Hypervolt pec and front of shoulder', d: '30 sec/side', c: 'Low speed, slow passes. Keep it off the collarbone and out of the armpit.' },
+      { b: 'T-spine and rotation · 9 min', n: 'Open books', d: '8/side', c: 'Side-lying, knees stacked, 3-sec hold open' },
+      { n: 'Thread the needle with reach', d: '8/side', c: 'Follow the hand with your eyes, hips still' },
+      { n: 'Half-kneeling rotation with strap', d: '8/side', c: 'Strap pulled taut behind your neck, rotate over the front knee' },
+      { n: 'Band Pallof press', d: '2 x 10/side', c: 'Band anchored at chest height, step out to tension, resist the rotation, ribs down' },
+      { b: 'Shoulders · 9 min', n: 'Shoulder CARs', d: '3/direction/side', c: 'Slow, ribs down' },
+      { n: 'Wall slides', d: '2 x 10', c: 'Back flat on the wall, forearms slide up' },
+      { n: 'Prone Y-T-W', d: '1 x 8 each', c: 'On the floor, thumbs up, no weight' },
+      { n: 'Band external rotation at 90/90', d: '2 x 12/side', c: 'Band anchored at shoulder height, elbow up, slow 3-sec lower' },
+      { n: 'Couch prayer stretch', d: '60 sec', c: 'Elbows on the couch or a chair seat, sit hips back, let the chest drop' },
+      { b: 'Hips and golf · 5 min', n: 'Standing hip CARs', d: '3/direction/side', c: 'Hand on a wall or counter, pelvis stays level' },
       { n: '90/90 switches, hands-free', d: '8 each way', c: 'Your hips have range, this trains control' },
       { b: 'Downshift · 2 min', n: "Child's pose side reach", d: '45 sec/side', c: 'Breathe into the opposite ribs' }
     ],
@@ -176,18 +199,18 @@ const ROUTINES = {
 
 const RUN_INTRO = 'Five minutes on each side of every run. Dynamic before, short static holds after, while the tissue is warm.';
 
-// Index 0 = Monday
+// Index 0 = Monday. homeSwap = routines replaced when that day is set to Home.
 const UPPER_INTRO = 'The goal before pressing is a mobile T-spine and a set, stable shoulder blade. Afterward, open everything the press shortened.';
 const WEEK = [
   { day: 'Mon', name: 'Upper lift', training: 'Upper lift', sessions: ['preLiftA', 'postLiftA'], extras: ['qlAddon'], intro: UPPER_INTRO },
   { day: 'Tue', name: 'Run', training: 'Run', sessions: ['preRun', 'postRun'], intro: RUN_INTRO },
   { day: 'Wed', name: 'Leg lift', training: 'Leg lift', sessions: ['preLiftB', 'postLiftB'],
     intro: "Before squatting, wake up the hamstrings and obliques so the QL doesn't take over the bracing. Skip long hip holds: your hips already have the range, so the squat hold is about control." },
-  { day: 'Thu', name: 'Run', training: 'Run', sessions: ['preRun', 'postRun'], intro: RUN_INTRO },
+  { day: 'Thu', name: 'Run + posterior chain', training: 'Run', sessions: ['preRun', 'postRun', 'session1'],
+    intro: "Pre-run and post-run reset as usual, then Session 1 while you're still warm. It's the day after legs, so keep the Jefferson curl light if your hamstrings are sore." },
   { day: 'Fri', name: 'Upper lift', training: 'Upper lift', sessions: ['preLiftA', 'postLiftA'], intro: UPPER_INTRO },
-  { day: 'Sat', name: 'Run + posterior chain', training: 'Run', sessions: ['preRun', 'postRun', 'session1'],
-    intro: "Pre-run and post-run reset as usual, then Session 1 while you're still warm." },
-  { day: 'Sun', name: 'Run + shoulders', training: 'Run', sessions: ['preRun', 'postRun', 'session2'],
+  { day: 'Sat', name: 'Run', training: 'Run', sessions: ['preRun', 'postRun'], intro: RUN_INTRO },
+  { day: 'Sun', name: 'Run + shoulders', training: 'Run', sessions: ['preRun', 'postRun', 'session2'], homeSwap: { session2: 'session2Home' },
     intro: "Pre-run and post-run reset as usual, then Session 2. If you're playing a round, the pre-round warm-up is under Extras." }
 ];
 
