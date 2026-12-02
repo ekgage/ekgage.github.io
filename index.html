@@ -62,6 +62,9 @@ button{font-family:inherit}
 .day-progress-label{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:5px;font-family:'DM Mono',monospace;letter-spacing:.04em}
 .bar-track{height:3px;background:var(--bg3);border-radius:2px;overflow:hidden}
 .bar-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .3s}
+.seg{display:inline-flex;margin-top:12px;background:var(--bg2);border:0.5px solid var(--border2);border-radius:20px;padding:2px}
+.seg-btn{font-size:12px;font-weight:500;padding:5px 16px;border:none;border-radius:18px;background:none;color:var(--text3);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.seg-btn.active{background:var(--accent);color:#0f0f0e}
 .intro{font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.55}
 .banner{display:block;width:100%;text-align:left;font-size:13px;padding:12px 14px;border-radius:var(--r);background:var(--amber-bg);border:0.5px solid var(--amber);color:var(--amber);margin-bottom:14px;cursor:pointer}
 .banner strong{font-weight:600}
@@ -234,6 +237,18 @@ function minutes(rk){
   if(r.minIf)for(const k in r.minIf)if(s[k])return r.minIf[k];
   return r.min;
 }
+// Days with a homeSwap can be done at the gym or at home. Each date remembers its
+// own choice; dates never set follow whichever was picked last.
+function place(d){return lsGet('mob:place:'+iso(d),null)||(settings().homeDefault?'home':'gym')}
+function setPlace(d,p){
+  lsSet('mob:place:'+iso(d),p);
+  const s=settings();s.homeDefault=p==='home';lsSet('mob:settings',s);
+}
+function sessionsFor(d){
+  const day=WEEK[dayIdx(d)];
+  if(day.homeSwap&&place(d)==='home')return day.sessions.map(rk=>day.homeSwap[rk]||rk);
+  return day.sessions;
+}
 function getDone(d){return lsGet('mob:done:'+iso(d),{})}
 function setDone(d,obj){
   if(Object.keys(obj).length)lsSet('mob:done:'+iso(d),obj);
@@ -246,9 +261,9 @@ function progress(d,rk,done){
   return {n,total:list.length,complete:n===list.length};
 }
 function dayInfo(d){
-  const day=WEEK[dayIdx(d)],done=getDone(d);
+  const done=getDone(d);
   let n=0,total=0,planned=0,doneMin=0;
-  day.sessions.forEach(rk=>{
+  sessionsFor(d).forEach(rk=>{
     const p=progress(d,rk,done);
     n+=p.n;total+=p.total;planned+=minutes(rk);doneMin+=minutes(rk)*p.n/p.total;
   });
@@ -308,13 +323,13 @@ function routineCard(rk,opts){
 
 // ── Today ─────────────────────────────────────────────────
 function renderToday(){
-  const day=WEEK[dayIdx(selected)],info=dayInfo(selected);
-  const extras=(day.extras||[]).concat(EXTRAS.filter(rk=>day.sessions.indexOf(rk)<0));
+  const day=WEEK[dayIdx(selected)],info=dayInfo(selected),sessions=sessionsFor(selected);
+  const extras=(day.extras||[]).concat(EXTRAS.filter(rk=>sessions.indexOf(rk)<0));
   if(openDate!==iso(selected)){
     openDate=iso(selected);openCards={};
     const done=getDone(selected);
     // open the first unfinished scheduled routine
-    const next=day.sessions.find(rk=>!progress(selected,rk,done).complete);
+    const next=sessions.find(rk=>!progress(selected,rk,done).complete);
     if(next)openCards[next]=true;
   }
   const today=startOfDay(new Date());
@@ -322,10 +337,11 @@ function renderToday(){
   let h=`<div class="hero"><div class="hero-date">${rel?rel.toUpperCase()+' · ':''}${LONG_DAYS[dayIdx(selected)].toUpperCase()} ${fmtShort(selected).toUpperCase()}</div>`+
     `<div class="hero-name">${esc(day.name)}</div>`+
     `<div class="hero-meta"><span class="tag">${esc(day.training)}</span><span class="tag muted">${info.planned} min mobility</span></div>`+
+    (day.homeSwap?`<div class="seg" role="group" aria-label="Where">${['gym','home'].map(p=>`<button class="seg-btn${place(selected)===p?' active':''}" data-place="${p}">${p==='gym'?'Gym':'Home'}</button>`).join('')}</div>`:'')+
     `<div class="day-progress"><div class="day-progress-label"><span>${info.n}/${info.total} DONE</span><span>${info.status==='done'?'COMPLETE':info.status==='min'?'MINIMUM DONE':''}</span></div><div class="bar-track"><div class="bar-fill" style="width:${info.total?info.n/info.total*100:0}%"></div></div></div></div>`;
   if(isFirstSunday(selected))h+=`<button class="banner" data-goto="rules"><strong>Monthly check today.</strong> Test your three markers and log them →</button>`;
   if(day.intro)h+=`<p class="intro">${esc(day.intro)}</p>`;
-  day.sessions.forEach(rk=>{h+=routineCard(rk)});
+  sessions.forEach(rk=>{h+=routineCard(rk)});
   h+=`<div class="section-head">Extras</div>`;
   extras.forEach(rk=>{h+=routineCard(rk)});
   document.getElementById('screen-today').innerHTML=h;
@@ -336,13 +352,13 @@ function renderWeek(){
   const mon=mondayOf(selected),today=startOfDay(new Date());
   let planned=0,doneMin=0,daysDone=0,rows='';
   for(let i=0;i<7;i++){
-    const d=addDays(mon,i),day=WEEK[i],info=dayInfo(d);
+    const d=addDays(mon,i),day=WEEK[i],info=dayInfo(d),sessions=sessionsFor(d);
     planned+=info.planned;doneMin+=info.doneMin;if(info.status==='done')daysDone++;
     const label=info.status==='done'?'Done':info.status==='min'?'Minimum':info.n?`${info.n}/${info.total}`:'';
     rows+=`<button class="wk-row${sameDay(d,today)?' is-today':''}" data-open="${iso(d)}">`+
       `<div class="wk-day"><div class="wk-day-name">${day.day}</div><div class="wk-day-num">${d.getDate()}</div></div>`+
-      `<div class="wk-main"><div class="wk-training">${esc(day.training)}</div><div class="wk-mob">${day.sessions.map(rk=>esc(ROUTINES[rk].title)).join(' + ')}</div></div>`+
-      `<div class="wk-right"><div class="wk-min">${day.sessions.map(minutes).join(' + ')} min</div><div class="wk-status ${info.status}">${label}</div></div></button>`;
+      `<div class="wk-main"><div class="wk-training">${esc(day.training)}</div><div class="wk-mob">${sessions.map(rk=>esc(ROUTINES[rk].title)).join(' + ')}</div></div>`+
+      `<div class="wk-right"><div class="wk-min">${sessions.map(minutes).join(' + ')} min</div><div class="wk-status ${info.status}">${label}</div></div></button>`;
   }
   const h=`<div class="hero" style="padding-bottom:4px"><div class="hero-date">WEEK OF ${fmtShort(mon).toUpperCase()}</div><div class="hero-name">This week</div></div>`+
     `<div class="summary"><div class="stat"><div class="stat-val">${daysDone}/7</div><div class="stat-lbl">Days done</div></div>`+
@@ -362,7 +378,7 @@ function renderPlan(){
   const groups=[
     ['Lift days',['preLiftA','postLiftA','preLiftB','postLiftB']],
     ['Run days',['preRun','postRun']],
-    ['Mobility sessions',['session1','session2']],
+    ['Mobility sessions',['session1','session2','session2Home']],
     ['Golf',['preRound','range']],
     ['Short on time',['minimum','qlAddon']]
   ];
@@ -426,6 +442,14 @@ document.getElementById('prev-week').addEventListener('click',()=>selectDate(add
 document.getElementById('next-week').addEventListener('click',()=>selectDate(addDays(selected,7)));
 document.getElementById('today-btn').addEventListener('click',()=>selectDate(new Date(),true));
 
+// Collapse a finished routine and open the next unfinished scheduled one
+function finishRoutine(rk,done){
+  const sessions=sessionsFor(selected);
+  openCards[rk]=false;
+  const idx=sessions.indexOf(rk);
+  if(idx>=0){const nxt=sessions.slice(idx+1).find(k=>!progress(selected,k,done).complete);if(nxt)openCards[nxt]=true}
+  toast(ROUTINES[rk].title+' done');
+}
 document.getElementById('content').addEventListener('click',e=>{
   const t=e.target;
   const item=t.closest('[data-item]');
@@ -434,14 +458,7 @@ document.getElementById('content').addEventListener('click',e=>{
     if(done[id])delete done[id];else done[id]=1;
     setDone(selected,done);
     const rk=id.split(':')[0];
-    // collapse a finished scheduled routine and open the next one
-    if(progress(selected,rk,done).complete){
-      const day=WEEK[dayIdx(selected)];
-      openCards[rk]=false;
-      const idx=day.sessions.indexOf(rk);
-      if(idx>=0){const nxt=day.sessions.slice(idx+1).find(k=>!progress(selected,k,done).complete);if(nxt)openCards[nxt]=true}
-      toast(ROUTINES[rk].title+' done');
-    }
+    if(progress(selected,rk,done).complete)finishRoutine(rk,done);
     render();return;
   }
   const all=t.closest('[data-all]');
@@ -450,7 +467,7 @@ document.getElementById('content').addEventListener('click',e=>{
     const complete=progress(selected,rk,done).complete;
     list.forEach(it=>{if(complete)delete done[it.id];else done[it.id]=1});
     setDone(selected,done);
-    if(!complete){openCards[rk]=false;toast(ROUTINES[rk].title+' done')}
+    if(!complete)finishRoutine(rk,done);
     render();return;
   }
   const tog=t.closest('[data-toggle]');
@@ -464,6 +481,8 @@ document.getElementById('content').addEventListener('click',e=>{
   }
   const row=t.closest('[data-open]');
   if(row){selectDate(parseIso(row.dataset.open),true);return}
+  const pl=t.closest('[data-place]');
+  if(pl){setPlace(selected,pl.dataset.place);openDate=null;render();return}
   const go=t.closest('[data-goto]');
   if(go){showScreen(go.dataset.goto);return}
   const set=t.closest('[data-setting]');
